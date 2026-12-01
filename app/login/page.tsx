@@ -1,33 +1,16 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { api, ApiError } from "@/lib/api";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      await api.login(email, password);
-      router.push("/");
-    } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 401
-          ? "E-mail ou mot de passe incorrect."
-          : err instanceof ApiError
-            ? err.message
-            : "Erreur inattendue.",
-      );
-      setLoading(false);
-    }
+    // await api.login(email, password);
+    setError("Connexion indisponible : l’accès au serveur est désactivé.");
   }
 
   return (
@@ -57,8 +40,8 @@ export default function LoginPage() {
             <input id="password" type="password" required autoComplete="current-password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
 
-          <button type="submit" className="btn btn-primary w-full" disabled={loading}>
-            {loading ? "Connexion…" : "Se connecter"}
+          <button type="submit" className="btn btn-primary w-full">
+            Se connecter
           </button>
         </form>
       </div>

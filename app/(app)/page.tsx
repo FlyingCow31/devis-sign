@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/States";
+import { useState } from "react";
+import { EmptyState, ErrorState, PageHeader } from "@/components/States";
 import { QuotesTable } from "@/components/QuotesTable";
 import { statusMeta } from "@/components/StatusBadge";
-import { api, useApi } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
-import type { QuoteStatus } from "@/lib/types";
+import type { DashboardData, QuoteStatus } from "@/lib/types";
 
 const pipeline: QuoteStatus[] = ["draft", "sent", "viewed", "signed", "declined", "expired"];
+const error = { message: "Chargement indisponible : l’accès au serveur est désactivé." };
 
 export default function DashboardPage() {
-  const { data, error, loading, reload } = useApi(api.dashboard);
+  // const { data, error, loading, reload } = useApi(api.dashboard);
+  const [data] = useState<DashboardData | null>(null);
 
   return (
     <>
@@ -25,8 +27,7 @@ export default function DashboardPage() {
         }
       />
 
-      {loading && <LoadingState />}
-      {error && <ErrorState message={error.message} onRetry={reload} />}
+      {error && <ErrorState message={error.message} />}
 
       {data && (
         <div className="space-y-10">

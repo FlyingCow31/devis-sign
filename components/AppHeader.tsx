@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
 
 const links = [
   { href: "/", label: "Tableau de bord" },
@@ -17,12 +16,9 @@ export function AppHeader() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
-  async function logout() {
-    try {
-      await api.logout();
-    } finally {
-      router.push("/login");
-    }
+  function logout() {
+    // await api.logout();
+    router.push("/login");
   }
 
   return (

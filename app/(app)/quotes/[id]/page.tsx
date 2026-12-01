@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { QuoteDocument } from "@/components/QuoteDocument";
 import { ErrorState, LoadingState, PageHeader } from "@/components/States";
 import { StatusBadge } from "@/components/StatusBadge";
-import { api, ApiError, endpoints, useApi } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import type { AuditEventType } from "@/lib/types";
+import type { AuditEventType, Quote } from "@/lib/types";
 
 const eventLabels: Record<AuditEventType, string> = {
   created: "Devis créé",
@@ -22,9 +21,12 @@ const eventLabels: Record<AuditEventType, string> = {
 
 function QuoteDetail() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
   const created = useSearchParams().get("created");
-  const { data: quote, error, loading, reload, setData } = useApi(() => api.getQuote(id), [id]);
+  // const { data: quote, error, loading, reload, setData } = useApi(() => api.getQuote(id), [id]);
+  const [quote] = useState<Quote | null>(null);
+  const error = { status: 503, message: "Chargement indisponible : l’accès au serveur est désactivé." };
+  const loading = false;
+  const reload = () => {};
 
   const [busy, setBusy] = useState<null | "send" | "delete">(null);
   const [notice, setNotice] = useState<string | null>(
@@ -45,29 +47,23 @@ function QuoteDetail() {
     );
   if (!quote) return null;
 
-  async function send() {
+  function send() {
     setBusy("send");
     setActionError(null);
     try {
-      setData(await api.sendQuote(id));
-      setNotice(quote!.status === "draft" ? "Devis envoyé au client." : "Relance envoyée au client.");
-    } catch (e) {
-      setActionError(e instanceof ApiError ? e.message : "Erreur inattendue.");
+      // setData(await api.sendQuote(id));
+      setActionError("Envoi indisponible : l’accès au serveur est désactivé.");
     } finally {
       setBusy(null);
     }
   }
 
-  async function remove() {
+  function remove() {
     if (!window.confirm(`Supprimer définitivement le brouillon ${quote!.number} ?`)) return;
     setBusy("delete");
-    try {
-      await api.deleteQuote(id);
-      router.push("/quotes");
-    } catch (e) {
-      setActionError(e instanceof ApiError ? e.message : "Erreur inattendue.");
-      setBusy(null);
-    }
+    // await api.deleteQuote(id);
+    setActionError("Suppression indisponible : l’accès au serveur est désactivé.");
+    setBusy(null);
   }
 
   async function copyLink() {
@@ -93,9 +89,9 @@ function QuoteDetail() {
         description={`${quote.client.company || quote.client.name} · ${quote.client.email}`}
         actions={
           <>
-            <a href={endpoints.quotePdf(id)} className="btn btn-secondary" download>
-              Télécharger le PDF
-            </a>
+            <button type="button" className="btn btn-secondary" disabled>
+              Téléchargement PDF indisponible
+            </button>
             {quote.status === "draft" && (
               <button type="button" className="btn btn-danger" onClick={remove} disabled={!!busy}>
                 {busy === "delete" ? "Suppression…" : "Supprimer"}

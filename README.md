@@ -1,10 +1,10 @@
 # Devis Signés — front-end
 
-Create quotes, send a signing link, and track signatures. **Front-end only:** every page calls `/api/...` routes that don't exist yet. All calls go through `lib/api.ts`, and the response types are in `lib/types.ts`.
+Create quotes, send a signing link, and track signatures. **Front-end only:** server access is currently disabled in the pages. The API routes below describe the intended backend contract; response types are in `lib/types.ts`.
 
 ```bash
 npm install
-npm run dev   # http://localhost:3000. Pages show an error state until the API exists.
+npm run dev   # http://localhost:3000. Server-backed features show an unavailable state.
 ```
 
 ## Pages

@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/States";
 import { QuotesTable } from "@/components/QuotesTable";
 import { statusMeta } from "@/components/StatusBadge";
-import { api, useApi } from "@/lib/api";
-import type { QuoteStatus } from "@/lib/types";
+import type { QuoteListItem, QuoteStatus } from "@/lib/types";
 
 const filters: (QuoteStatus | "all")[] = ["all", "draft", "sent", "viewed", "signed", "declined", "expired"];
 
@@ -17,7 +16,9 @@ function QuotesList() {
   const raw = params.get("status");
   const status = raw && raw in statusMeta ? (raw as QuoteStatus) : undefined;
 
-  const { data, error, loading, reload } = useApi(() => api.listQuotes(status), [status]);
+  // const { data, error, loading, reload } = useApi(() => api.listQuotes(status), [status]);
+  const [data] = useState<QuoteListItem[] | null>(null);
+  const error = { message: "Chargement indisponible : l’accès au serveur est désactivé." };
 
   return (
     <>
@@ -41,8 +42,7 @@ function QuotesList() {
         </select>
       </div>
 
-      {loading && <LoadingState />}
-      {error && <ErrorState message={error.message} onRetry={reload} />}
+      {error && <ErrorState message={error.message} />}
       {data &&
         (data.length === 0 ? (
           <EmptyState

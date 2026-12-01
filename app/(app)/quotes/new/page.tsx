@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { PageHeader } from "@/components/States";
-import { api, ApiError } from "@/lib/api";
 import { addDays, computeTotals, formatMoney, parseEurosToCents } from "@/lib/format";
 import type { QuoteInput } from "@/lib/types";
 
@@ -25,7 +23,6 @@ const units = ["", "forfait", "jour", "heure", "page", "mois"];
 const vatRates = [0, 5.5, 10, 20];
 
 export default function NewQuotePage() {
-  const router = useRouter();
   const summaryRef = useRef<HTMLDivElement>(null);
 
   const [clientName, setClientName] = useState("");
@@ -43,13 +40,7 @@ export default function NewQuotePage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [liveMessage, setLiveMessage] = useState("");
 
-  // Use the default validity from settings when available (silently ignored if the API isn't there yet)
-  useEffect(() => {
-    api
-      .getSettings()
-      .then((s) => setValidUntil(addDays(s.defaultValidityDays)))
-      .catch(() => {});
-  }, []);
+  // api.getSettings().then((s) => setValidUntil(addDays(s.defaultValidityDays)));
 
   const parsedItems = rows.map((r) => ({
     quantity: parseFloat(r.quantity.replace(",", ".")),
@@ -98,7 +89,7 @@ export default function NewQuotePage() {
     return e;
   }
 
-  async function submit(mode: "draft" | "send") {
+  function submit(mode: "draft" | "send") {
     setServerError(null);
     const e = validate();
     setErrors(e);
@@ -128,13 +119,9 @@ export default function NewQuotePage() {
     };
 
     setSubmitting(mode);
-    try {
-      const quote = await api.createQuote(input);
-      router.push(`/quotes/${quote.id}?created=${mode}`);
-    } catch (err) {
-      setServerError(err instanceof ApiError ? err.message : "Erreur inattendue.");
-      setSubmitting(null);
-    }
+    // const quote = await api.createQuote(input);
+    setServerError("La création de devis est indisponible : l’accès au serveur est désactivé.");
+    setSubmitting(null);
   }
 
   const fieldProps = (id: string) => ({

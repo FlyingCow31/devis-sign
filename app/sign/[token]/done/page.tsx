@@ -1,11 +1,4 @@
-"use client";
-
-import { useParams } from "next/navigation";
-import { endpoints } from "@/lib/api";
-
 export default function SignedPage() {
-  const { token } = useParams<{ token: string }>();
-
   return (
     <>
       <header className="border-b-2 border-text bg-surface">
@@ -18,14 +11,10 @@ export default function SignedPage() {
           <p aria-hidden="true" className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full border-2 border-text bg-surface text-3xl">
             ✓
           </p>
-          <h1 className="text-3xl font-bold">Merci, le devis est signé</h1>
+          <h1 className="text-3xl font-bold">Signature indisponible</h1>
           <p className="mt-3 text-lg">
-            Une copie signée vient de vous être envoyée par e-mail. Vous pouvez aussi la télécharger dès
-            maintenant.
+            La signature nécessite un serveur, dont l’accès est actuellement désactivé.
           </p>
-          <a href={endpoints.publicPdf(token)} className="btn btn-primary mt-6" download>
-            Télécharger le devis signé (PDF)
-          </a>
         </div>
       </main>
     </>
