@@ -47,11 +47,10 @@ export async function POST(request: NextRequest) {
      )
       SELECT q.id, q.status, (SELECT count(*) FROM new_items) AS item_count
       FROM new_quote q
-    
      `
 
      if (Number(created.item_count) !== newItems.length)
-          return NextResponse.json({ error: "Server Error" }, { status: 401 })
+          return NextResponse.json({ error: "Server Error" }, { status: 501 })
 
-     return NextResponse.json({ success: true })
+     return NextResponse.json({ success: true, quote_id: created.id })
 }
